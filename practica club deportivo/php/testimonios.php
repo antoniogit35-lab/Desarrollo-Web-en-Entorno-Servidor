@@ -1,206 +1,112 @@
 <?php
 /**
  * testimonios.php
- * 
- * Gestión de testimonios del Club de Taekwondo Nonote.
- * 
- * Permite:
- * - Listar todos los testimonios ordenados por fecha.
- * - Insertar nuevos testimonios.
- * 
- * No permite buscar, editar ni borrar testimonios.
+ *
+ * Listar testimonios (del más reciente al más antiguo) e insertar
+ * nuevos. No se pueden buscar, editar ni borrar.
+ * Las consultas están en consultas.php.
  */
 
-// Incluimos la conexión a la base de datos.
 require_once 'conexion.php';
-
-// Incluimos las funciones comunes.
+require_once 'consultas.php';
 require_once 'funciones.php';
 
-// Variable para mensajes al usuario.
 $mensaje = '';
 $tipoMensaje = 'info';
+$hoy = date('Y-m-d');
 
 // ============================================================
-// INSERTAR NUEVO TESTIMONIO
+// INSERTAR (POST)
 // ============================================================
-if (isset($_POST['accion']) && $_POST['accion'] === 'insertar') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'insertar') {
 
-    // Recogemos los datos del formulario.
-    $autor = (int) ($_POST['autor'] ?? 0);
+    $autor     = (int) ($_POST['autor'] ?? 0);
     $contenido = trim($_POST['contenido'] ?? '');
-    $fecha = trim($_POST['fecha'] ?? '');
+    $fecha     = trim($_POST['fecha'] ?? '');
 
-    // Comprobamos que los campos sean válidos.
-    if ($autor <= 0 || $contenido === '' || $fecha === '') {
+    if ($autor <= 0 || $contenido === '' || !esFechaValida($fecha)) {
         $mensaje = 'Debes rellenar correctamente todos los campos.';
         $tipoMensaje = 'error';
 
+    } elseif ($fecha > $hoy) {
+        $mensaje = 'La fecha del testimonio no puede ser futura.';
+        $tipoMensaje = 'error';
+
     } else {
-
         try {
-            // Consulta preparada para insertar un testimonio.
-            $consulta = $db->prepare("
-                INSERT INTO testimonio
-                (autor, contenido, fecha)
-                VALUES (?, ?, ?)
-            ");
-
-            // i = integer, s = string, s = string (fecha)
-            $consulta->bind_param(
-                'iss',
-                $autor,
-                $contenido,
-                $fecha
-            );
-
-            // Ejecutamos la consulta.
-            $consulta->execute();
-
+            insertarTestimonio($db, $autor, $contenido, $fecha);
             $mensaje = 'Testimonio insertado correctamente.';
             $tipoMensaje = 'correcto';
 
-            // Cerramos la consulta.
-            $consulta->close();
-
         } catch (mysqli_sql_exception $error) {
-
             $mensaje = 'No se ha podido insertar el testimonio.';
             $tipoMensaje = 'error';
-
-            error_log('Error al insertar testimonio: ' . $error->getMessage());
+            error_log('Error en testimonios: ' . $error->getMessage());
         }
     }
 }
 
 // ============================================================
-// LISTAR TESTIMONIOS
+// DATOS PARA MOSTRAR
 // ============================================================
-// Se muestran todos los testimonios ordenados por fecha,
-// de más reciente a más antiguo.
+$testimonios = listarTestimonios($db);
+$socios = listarSociosSelect($db);
 
-$consultaListado = $db->prepare("
-    SELECT t.id, t.contenido, t.fecha, s.nombre
-    FROM testimonio t
-    INNER JOIN socio s ON t.autor = s.id
-    ORDER BY t.fecha DESC
-");
-
-// Ejecutamos la consulta.
-$consultaListado->execute();
-$resultadoTestimonios = $consultaListado->get_result();
-
-// ============================================================
-// OBTENER SOCIOS PARA EL FORMULARIO
-// ============================================================
-// Necesitamos la lista de socios para poder elegir
-// el autor del testimonio en el formulario.
-
-$consultaSocios = $db->prepare("
-    SELECT id, nombre
-    FROM socio
-    ORDER BY nombre ASC
-");
-
-// Ejecutamos la consulta.
-$consultaSocios->execute();
-$resultadoSocios = $consultaSocios->get_result();
-
-// Mostramos la cabecera común.
 mostrarCabecera('Testimonios');
 ?>
 
 <h2>Testimonios</h2>
 
 <?php
-// Mostramos el mensaje si existe.
 if ($mensaje !== '') {
     mostrarMensaje($mensaje, $tipoMensaje);
 }
 ?>
 
-<!-- Listado de testimonios -->
+<!-- Listado -->
 <section>
     <h3>Listado de testimonios</h3>
 
-    <?php if ($resultadoTestimonios->num_rows === 0): ?>
-        <p class="mensaje mensaje-info">
-            Todavía no hay testimonios.
-        </p>
+    <?php if (empty($testimonios)): ?>
+        <p class="mensaje mensaje-info">Todavía no hay testimonios.</p>
     <?php else: ?>
-
-        <?php while ($testimonio = $resultadoTestimonios->fetch_assoc()): ?>
+        <?php foreach ($testimonios as $testimonio): ?>
             <article class="tarjeta">
                 <p>“<?= escapar($testimonio['contenido']) ?>”</p>
-
                 <p>
                     <strong><?= escapar($testimonio['nombre']) ?></strong><br>
-                    <small><?= escapar($testimonio['fecha']) ?></small>
+                    <small><?= escapar(formatearFecha($testimonio['fecha'])) ?></small>
                 </p>
             </article>
-        <?php endwhile; ?>
-
+        <?php endforeach; ?>
     <?php endif; ?>
 </section>
 
-<?php
-// Liberamos el resultado y cerramos la consulta.
-$resultadoTestimonios->free();
-$consultaListado->close();
-
-// ============================================================
-// FORMULARIO PARA INSERTAR TESTIMONIO
-// ============================================================
-?>
-
-<!-- Formulario de testimonio -->
+<!-- Formulario -->
 <section>
     <h3>Insertar nuevo testimonio</h3>
 
-    <form method="post" action="testimonios.php">
+    <form method="post" action="testimonios.php" data-validar="testimonio">
 
-        <!-- Campo oculto para saber qué acción realizar -->
-        <input 
-            type="hidden" 
-            name="accion" 
-            value="insertar"
-        >
+        <input type="hidden" name="accion" value="insertar">
 
         <label for="autor">Autor</label>
         <select id="autor" name="autor" required>
             <option value="">Selecciona un socio</option>
-
-            <?php while ($socio = $resultadoSocios->fetch_assoc()): ?>
-                <option value="<?= (int) $socio['id'] ?>">
-                    <?= escapar($socio['nombre']) ?>
-                </option>
-            <?php endwhile; ?>
+            <?php foreach ($socios as $socio): ?>
+                <option value="<?= (int) $socio['id'] ?>"><?= escapar($socio['nombre']) ?></option>
+            <?php endforeach; ?>
         </select>
 
         <label for="contenido">Testimonio</label>
-        <textarea 
-            id="contenido" 
-            name="contenido" 
-            rows="4" 
-            required
-        ></textarea>
+        <textarea id="contenido" name="contenido" rows="4" required></textarea>
 
         <label for="fecha">Fecha</label>
-        <input 
-            type="date" 
-            id="fecha" 
-            name="fecha" 
-            required
-        >
+        <input type="date" id="fecha" name="fecha" max="<?= $hoy ?>" value="<?= $hoy ?>" required>
 
         <button type="submit">Insertar testimonio</button>
     </form>
 </section>
 
 <?php
-// Liberamos el resultado y cerramos la consulta.
-$resultadoSocios->free();
-$consultaSocios->close();
-
-// Mostramos el pie de página común.
 mostrarPie();

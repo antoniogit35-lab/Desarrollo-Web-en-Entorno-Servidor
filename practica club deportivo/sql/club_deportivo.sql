@@ -92,10 +92,10 @@ CREATE TABLE citas (
 INSERT INTO socio
 (nombre, edad, usuario, password, telefono, foto)
 VALUES
-('Antonio García', 25, 'antonio', '1234', '600111222', 'img/socios/antonio.jpg'),
-('Lucía Martín', 31, 'lucia', '1234', '600333444', 'img/socios/lucia.jpg'),
-('Javier Ruiz', 28, 'javier', '1234', '600555666', 'img/socios/javier.jpg'),
-('Marta López', 35, 'marta', '1234', '600777888', 'img/socios/marta.jpg');
+('Antonio García', 25, 'antonio', 'Nonote2026', '600111222', 'img/socios/antonio.jpg'),
+('Lucía Martín', 31, 'lucia', 'Nonote2026', '600333444', 'img/socios/lucia.jpg'),
+('Javier Ruiz', 28, 'javier', 'Nonote2026', '600555666', 'img/socios/javier.jpg'),
+('Marta López', 35, 'marta', 'Nonote2026', '600777888', 'img/socios/marta.jpg');
 
 -- ============================================================
 -- Datos de ejemplo: servicios de taekwondo

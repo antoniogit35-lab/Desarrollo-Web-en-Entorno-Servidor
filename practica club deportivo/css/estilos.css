@@ -219,3 +219,83 @@ table tr:nth-child(even) {
         font-size: 1.6rem;
     }
 }
+
+/* Errores de validación */
+.error-campo {
+    display: block;
+    color: #721c24;
+    font-size: 0.9rem;
+    margin: -10px 0 14px;
+}
+
+form [aria-invalid="true"] {
+    border-color: #e63946;
+    background-color: #fff5f5;
+}
+
+/* Calendario de citas */
+.navegacion-mes {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.calendario td {
+    padding: 0;
+    height: 70px;
+    vertical-align: top;
+}
+
+.calendario td a {
+    display: block;
+    height: 100%;
+    padding: 8px;
+    color: #222;
+    text-decoration: none;
+}
+
+.calendario td a:hover {
+    background-color: #ffe3e5;
+}
+
+.calendario td small {
+    display: block;
+    color: #721c24;
+}
+
+.calendario td.vacio {
+    background-color: #eee;
+}
+
+.calendario td.con-citas {
+    background-color: #ffd6da;
+    font-weight: bold;
+}
+
+.calendario td.hoy a {
+    outline: 3px solid #111;
+    outline-offset: -3px;
+}
+
+.calendario td.seleccionado {
+    background-color: #e63946;
+}
+
+.calendario td.seleccionado a,
+.calendario td.seleccionado small {
+    color: #fff;
+}
+
+/* Formularios dentro de tablas (botón de borrar) */
+.form-inline {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.form-inline button {
+    padding: 6px 10px;
+    font-size: 0.9rem;
+}

@@ -1,36 +1,26 @@
 <?php
 /**
  * funciones.php
- * 
- * Contiene funciones comunes utilizadas por todas las páginas
- * de la aplicación del Club de Taekwondo Nonote.
- * 
- * Incluye la cabecera, el menú de navegación, el pie de página
- * y una función para escapar datos antes de mostrarlos en HTML.
+ *
+ * Funciones comunes de la aplicación del Club de Taekwondo Nonote:
+ * cabecera, menú, pie de página, mensajes y escape de datos.
  */
 
 /**
- * Escapa un texto antes de mostrarlo en HTML.
- * 
- * Evita que un usuario pueda introducir código HTML o JavaScript
- * que se ejecute en la página (ataque XSS).
- * 
- * @param string $texto Texto que se desea mostrar.
- * @return string Texto seguro para HTML.
+ * Escapa un texto antes de mostrarlo en HTML (evita XSS).
  */
 function escapar($texto) {
-    return htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');
 }
 
 /**
- * Muestra la cabecera común de todas las páginas.
- * 
- * Incluye el título de la página, los estilos y el menú principal.
- * 
- * @param string $titulo Título que aparecerá en la pestaña del navegador.
- * @return void
+ * Muestra la cabecera común y el menú.
+ *
+ * @param string $titulo Título de la pestaña.
+ * @param string $raiz   Ruta relativa hasta la raíz del proyecto:
+ *                       '' desde index.php, '../' desde las páginas de php/.
  */
-function mostrarCabecera($titulo) {
+function mostrarCabecera($titulo, $raiz = '../') {
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -40,47 +30,44 @@ function mostrarCabecera($titulo) {
     <title><?= escapar($titulo) ?> | Club de Taekwondo Nonote</title>
 
     <!-- Hoja de estilos común -->
-    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="<?= $raiz ?>css/estilos.css">
 </head>
 <body>
 
-    <!-- Cabecera principal -->
     <header class="cabecera">
         <h1>Club de Taekwondo Nonote</h1>
         <p>Taekwondo, disciplina y superación</p>
     </header>
 
-    <!-- Menú de navegación -->
     <nav class="menu">
         <ul>
-            <li><a href="../index.php">Inicio</a></li>
-            <li><a href="socios.php">Socios</a></li>
-            <li><a href="servicios.php">Servicios</a></li>
-            <li><a href="citas.php">Citas</a></li>
-            <li><a href="testimonios.php">Testimonios</a></li>
-            <li><a href="noticias.php">Noticias</a></li>
+            <li><a href="<?= $raiz ?>index.php">Inicio</a></li>
+            <li><a href="<?= $raiz ?>php/socios.php">Socios</a></li>
+            <li><a href="<?= $raiz ?>php/servicios.php">Servicios</a></li>
+            <li><a href="<?= $raiz ?>php/citas.php">Citas</a></li>
+            <li><a href="<?= $raiz ?>php/testimonios.php">Testimonios</a></li>
+            <li><a href="<?= $raiz ?>php/noticias.php">Noticias</a></li>
         </ul>
     </nav>
 
-    <!-- Contenido principal de cada página -->
     <main class="contenido">
 <?php
 }
 
 /**
  * Muestra el pie de página común y cierra el HTML.
- * 
- * @return void
  */
-function mostrarPie() {
+function mostrarPie($raiz = '../') {
 ?>
     </main>
 
-    <!-- Pie de página -->
     <footer class="pie">
         <p>&copy; <?= date('Y') ?> Club de Taekwondo Nonote</p>
         <p>Proyecto de Desarrollo Web en Entorno Servidor</p>
     </footer>
+
+    <!-- Validaciones del lado cliente -->
+    <script src="<?= $raiz ?>js/validaciones.js"></script>
 
 </body>
 </html>
@@ -88,13 +75,10 @@ function mostrarPie() {
 }
 
 /**
- * Muestra un mensaje informativo al usuario.
- * 
- * Se utilizará, por ejemplo, tras insertar, modificar o borrar datos.
- * 
+ * Muestra un mensaje al usuario.
+ *
  * @param string $mensaje Texto del mensaje.
- * @param string $tipo Tipo de mensaje: correcto, error o info.
- * @return void
+ * @param string $tipo    correcto, error o info.
  */
 function mostrarMensaje($mensaje, $tipo = 'info') {
     $clase = 'mensaje';
@@ -106,4 +90,38 @@ function mostrarMensaje($mensaje, $tipo = 'info') {
     }
 
     echo '<p class="' . $clase . '">' . escapar($mensaje) . '</p>';
+}
+
+/**
+ * Nombre del mes en español.
+ */
+function nombreMes(int $mes): string {
+    $meses = [
+        1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
+        5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
+        9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
+    ];
+    return $meses[$mes] ?? '';
+}
+
+/** Comprueba que un texto sea una fecha real con formato AAAA-MM-DD. */
+function esFechaValida(string $fecha): bool {
+    $d = DateTime::createFromFormat('Y-m-d', $fecha);
+    return $d !== false && $d->format('Y-m-d') === $fecha;
+}
+
+/** Comprueba que un texto sea una hora real con formato HH:MM. */
+function esHoraValida(string $hora): bool {
+    $d = DateTime::createFromFormat('H:i', $hora);
+    return $d !== false && $d->format('H:i') === $hora;
+}
+
+/** Convierte 2026-12-02 en 02/12/2026. */
+function formatearFecha(string $fecha): string {
+    return date('d/m/Y', strtotime($fecha));
+}
+
+/** Convierte 10:00:00 en 10:00. */
+function formatearHora(string $hora): string {
+    return substr($hora, 0, 5);
 }
