@@ -42,11 +42,26 @@ function mostrarCabecera($titulo, $raiz = '../') {
     <nav class="menu">
         <ul>
             <li><a href="<?= $raiz ?>index.php">Inicio</a></li>
-            <li><a href="<?= $raiz ?>php/socios.php">Socios</a></li>
             <li><a href="<?= $raiz ?>php/servicios.php">Servicios</a></li>
-            <li><a href="<?= $raiz ?>php/citas.php">Citas</a></li>
             <li><a href="<?= $raiz ?>php/testimonios.php">Testimonios</a></li>
-            <li><a href="<?= $raiz ?>php/noticias.php">Noticias</a></li>
+
+            <?php if (esAdmin()): ?>
+                <li><a href="<?= $raiz ?>php/socios.php">Socios</a></li>
+                <li><a href="<?= $raiz ?>php/citas.php">Citas</a></li>
+                <li><a href="<?= $raiz ?>php/noticias.php">Noticias</a></li>
+                <li><a href="<?= $raiz ?>php/productos.php">Productos</a></li>
+            <?php elseif (esCliente()): ?>
+                <li><a href="<?= $raiz ?>php/mis_datos.php">Mis datos personales</a></li>
+                <li><a href="<?= $raiz ?>php/mis_citas.php">Mis citas</a></li>
+                <li><a href="<?= $raiz ?>php/noticias.php">Noticias</a></li>
+                <li><a href="<?= $raiz ?>php/productos.php">Productos</a></li>
+            <?php endif; ?>
+
+            <?php if (estaLogueado()): ?>
+                <li><a href="<?= $raiz ?>php/cerrar.php">Cerrar sesión de <?= escapar($_SESSION['nombre']) ?></a></li>
+            <?php else: ?>
+                <li><a href="<?= $raiz ?>php/acceder.php">Acceder</a></li>
+            <?php endif; ?>
         </ul>
     </nav>
 
