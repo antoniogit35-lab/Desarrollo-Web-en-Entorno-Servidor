@@ -278,23 +278,33 @@ const SQL_CITAS = "SELECT c.id, c.fecha, c.hora,
                    INNER JOIN servicio sv ON c.servicio = sv.id";
 
 /** Citas entre dos fechas (ambas incluidas), por ejemplo un mes. */
-function citasEntreFechas(mysqli $db, string $desde, string $hasta): array {
-    return obtenerFilas(
-        $db,
-        SQL_CITAS . " WHERE c.fecha BETWEEN ? AND ? ORDER BY c.fecha ASC, c.hora ASC",
-        'ss',
-        [$desde, $hasta]
-    );
+function citasEntreFechas(mysqli $db, string $desde, string $hasta, ?int $socio = null): array {
+    $sql = SQL_CITAS . " WHERE c.fecha BETWEEN ? AND ?";
+    $tipos = 'ss';
+    $params = [$desde, $hasta];
+
+    if ($socio !== null) {
+        $sql .= " AND c.socio = ?";
+        $tipos .= 'i';
+        $params[] = $socio;
+    }
+
+    return obtenerFilas($db, $sql . " ORDER BY c.fecha ASC, c.hora ASC", $tipos, $params);
 }
 
 /** Citas de un día concreto. */
-function citasDelDia(mysqli $db, string $fecha): array {
-    return obtenerFilas(
-        $db,
-        SQL_CITAS . " WHERE c.fecha = ? ORDER BY c.hora ASC",
-        's',
-        [$fecha]
-    );
+function citasDelDia(mysqli $db, string $fecha, ?int $socio = null): array {
+    $sql = SQL_CITAS . " WHERE c.fecha = ?";
+    $tipos = 's';
+    $params = [$fecha];
+
+    if ($socio !== null) {
+        $sql .= " AND c.socio = ?";
+        $tipos .= 'i';
+        $params[] = $socio;
+    }
+
+    return obtenerFilas($db, $sql . " ORDER BY c.hora ASC", $tipos, $params);
 }
 
 /**
