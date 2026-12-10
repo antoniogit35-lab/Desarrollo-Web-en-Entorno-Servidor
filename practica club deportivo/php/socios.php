@@ -10,6 +10,8 @@ require_once 'conexion.php';
 require_once 'consultas.php';
 require_once 'funciones.php';
 
+requerirRol(['admin']);
+
 $mensaje = '';
 $tipoMensaje = 'info';
 

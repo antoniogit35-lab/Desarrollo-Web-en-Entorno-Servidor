@@ -31,7 +31,7 @@ function datosServicioValidos(array $d): bool {
 // ============================================================
 // INSERTAR O MODIFICAR (POST)
 // ============================================================
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && esAdmin()) {
 
     $accion = $_POST['accion'] ?? '';
     $id     = (int) ($_POST['id'] ?? 0);
@@ -75,7 +75,7 @@ $textoBusqueda = trim($_GET['busqueda'] ?? '');
 $servicios = listarServicios($db, $textoBusqueda);
 
 $servicioEditar = null;
-if (($_GET['accion'] ?? '') === 'editar') {
+if (esAdmin() && ($_GET['accion'] ?? '') === 'editar') {
     $idEditar = (int) ($_GET['id'] ?? 0);
     if ($idEditar > 0) {
         $servicioEditar = obtenerServicio($db, $idEditar);
@@ -85,7 +85,7 @@ if (($_GET['accion'] ?? '') === 'editar') {
 mostrarCabecera('Servicios');
 ?>
 
-<h2>Gestión de servicios</h2>
+<h2><?= esAdmin() ? 'Gestión de servicios' : 'Servicios' ?></h2>
 
 <?php
 if ($mensaje !== '') {
@@ -113,7 +113,7 @@ if ($mensaje !== '') {
                     <th>Descripción</th>
                     <th>Duración (minutos)</th>
                     <th>Precio</th>
-                    <th>Acciones</th>
+                    <?php if (esAdmin()): ?><th>Acciones</th><?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -123,7 +123,9 @@ if ($mensaje !== '') {
                         <td><?= (int) $servicio['duracion'] ?></td>
                         <td><?= number_format((float) $servicio['precio'], 2, ',', '.') ?> €</td>
                         <td>
-                            <a href="servicios.php?accion=editar&id=<?= (int) $servicio['id'] ?>">Modificar</a>
+                            <?php if (esAdmin()): ?>
+                            <td><a href="servicios.php?accion=editar&id=<?= (int) $servicio['id'] ?>">Modificar</a></td>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -133,32 +135,34 @@ if ($mensaje !== '') {
 </section>
 
 <!-- Formulario de inserción / modificación -->
-<section>
-    <h3><?= $servicioEditar ? 'Modificar servicio' : 'Insertar nuevo servicio' ?></h3>
+<?php if (esAdmin()): ?>
+    <section>
+        <h3><?= $servicioEditar ? 'Modificar servicio' : 'Insertar nuevo servicio' ?></h3>
 
-    <form method="post" action="servicios.php" data-validar="servicio">
+        <form method="post" action="servicios.php" data-validar="servicio">
 
-        <input type="hidden" name="accion" value="<?= $servicioEditar ? 'modificar' : 'insertar' ?>">
+            <input type="hidden" name="accion" value="<?= $servicioEditar ? 'modificar' : 'insertar' ?>">
 
-        <?php if ($servicioEditar): ?>
-            <input type="hidden" name="id" value="<?= (int) $servicioEditar['id'] ?>">
-        <?php endif; ?>
+            <?php if ($servicioEditar): ?>
+                <input type="hidden" name="id" value="<?= (int) $servicioEditar['id'] ?>">
+            <?php endif; ?>
 
-        <label for="descripcion">Descripción</label>
-        <input type="text" id="descripcion" name="descripcion"
-               value="<?= $servicioEditar ? escapar($servicioEditar['descripcion']) : '' ?>" required>
+            <label for="descripcion">Descripción</label>
+            <input type="text" id="descripcion" name="descripcion"
+                value="<?= $servicioEditar ? escapar($servicioEditar['descripcion']) : '' ?>" required>
 
-        <label for="duracion">Duración (minutos)</label>
-        <input type="number" id="duracion" name="duracion"
-               value="<?= $servicioEditar ? (int) $servicioEditar['duracion'] : '' ?>" required>
+            <label for="duracion">Duración (minutos)</label>
+            <input type="number" id="duracion" name="duracion"
+                value="<?= $servicioEditar ? (int) $servicioEditar['duracion'] : '' ?>" required>
 
-        <label for="precio">Precio (€)</label>
-        <input type="number" id="precio" name="precio" step="0.01"
-               value="<?= $servicioEditar ? escapar($servicioEditar['precio']) : '' ?>" required>
+            <label for="precio">Precio (€)</label>
+            <input type="number" id="precio" name="precio" step="0.01"
+                value="<?= $servicioEditar ? escapar($servicioEditar['precio']) : '' ?>" required>
 
-        <button type="submit"><?= $servicioEditar ? 'Guardar cambios' : 'Insertar servicio' ?></button>
-    </form>
-</section>
+            <button type="submit"><?= $servicioEditar ? 'Guardar cambios' : 'Insertar servicio' ?></button>
+        </form>
+    </section>
+<?php endif; ?>
 
 <?php
 mostrarPie();

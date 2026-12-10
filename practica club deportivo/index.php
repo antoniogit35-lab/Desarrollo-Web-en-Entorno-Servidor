@@ -43,11 +43,9 @@ mostrarCabecera('Inicio', '');
                     <small>Publicada el <?= escapar(formatearFecha($noticia['fecha_publicacion'])) ?></small>
                 </p>
 
-                <p>
-                    <a href="php/noticias.php?accion=ver&id=<?= (int) $noticia['id'] ?>">
-                        Ver noticia completa
-                    </a>
-                </p>
+                <?php if (estaLogueado()): ?>
+                <p><a href="php/noticias.php?accion=ver&id=<?= (int) $noticia['id'] ?>">Ver noticia completa</a></p>
+                <?php endif; ?>
             </article>
         <?php endforeach; ?>
     <?php endif; ?>

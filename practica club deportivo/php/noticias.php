@@ -11,6 +11,8 @@ require_once 'conexion.php';
 require_once 'consultas.php';
 require_once 'funciones.php';
 
+requerirRol(['admin', 'cliente']);
+
 const NOTICIAS_POR_PAGINA = 4;
 
 $mensaje = '';
@@ -19,7 +21,7 @@ $tipoMensaje = 'info';
 // ============================================================
 // INSERTAR (POST)
 // ============================================================
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'insertar') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'insertar' && esAdmin()) {
 
     $datos = [
         'titulo'            => trim($_POST['titulo'] ?? ''),
@@ -165,28 +167,30 @@ if ($mensaje !== '') {
     </section>
 
     <!-- Formulario de nueva noticia -->
-    <section>
-        <h3>Insertar nueva noticia</h3>
+    <?php if (esAdmin()): ?>
+        <section>
+            <h3>Insertar nueva noticia</h3>
 
-        <form method="post" action="noticias.php" data-validar="noticia">
+            <form method="post" action="noticias.php" data-validar="noticia">
 
-            <input type="hidden" name="accion" value="insertar">
+                <input type="hidden" name="accion" value="insertar">
 
-            <label for="titulo">Título</label>
-            <input type="text" id="titulo" name="titulo" required>
+                <label for="titulo">Título</label>
+                <input type="text" id="titulo" name="titulo" required>
 
-            <label for="contenido">Contenido</label>
-            <textarea id="contenido" name="contenido" rows="5" required></textarea>
+                <label for="contenido">Contenido</label>
+                <textarea id="contenido" name="contenido" rows="5" required></textarea>
 
-            <label for="imagen">Ruta de la imagen (ej: img/noticias/examen.jpg)</label>
-            <input type="text" id="imagen" name="imagen" required>
+                <label for="imagen">Ruta de la imagen (ej: img/noticias/examen.jpg)</label>
+                <input type="text" id="imagen" name="imagen" required>
 
-            <label for="fecha_publicacion">Fecha de publicación</label>
-            <input type="date" id="fecha_publicacion" name="fecha_publicacion" required>
+                <label for="fecha_publicacion">Fecha de publicación</label>
+                <input type="date" id="fecha_publicacion" name="fecha_publicacion" required>
 
-            <button type="submit">Insertar noticia</button>
-        </form>
-    </section>
+                <button type="submit">Insertar noticia</button>
+            </form>
+        </section>
+    <?php endif; ?>
 
 <?php endif; ?>
 
