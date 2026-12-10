@@ -18,6 +18,8 @@ const RE_PASSWORD = /^[A-Za-z][A-Za-z0-9_]{7,15}$/;
 // Acepta 600111222, 600 111 222 y +34 600 111 222
 const RE_TELEFONO = /^(?:\+34 ?)?[6-9]\d{2}(?: ?\d{3}){2}$/;
 const RE_IMAGEN = /^img\/[\w\-\/]+\.(?:jpe?g|png|webp)$/i;
+const RE_DNI = /^\d{8}[A-Za-z]$/;
+const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ============================================================
 // FUNCIONES AUXILIARES
@@ -70,6 +72,14 @@ const telefono = c =>
   RE_TELEFONO.test(c.value.trim())
     ? "" : "Teléfono no válido. Ejemplo: 600 111 222.";
 
+const dni = c => 
+  RE_DNI.test(c.value.trim())
+    ? "" : "DNI no válido. Ejemplo: 12345678A.";
+
+const email = c => 
+  RE_EMAIL.test(c.value.trim())
+    ? "" : "Email no válido.";
+
 const imagen = c =>
   RE_IMAGEN.test(c.value.trim())
     ? "" : "Ruta no válida. Ejemplo: img/socios/antonio.jpg";
@@ -104,7 +114,7 @@ const hora = c => (c.value !== "" ? "" : "Indica una hora.");
 // REGLAS POR FORMULARIO (clave = id del campo)
 // ============================================================
 const REGLAS = {
-  socio: { nombre, edad, usuario, password, telefono, foto: imagen },
+  socio: { nombre, dni, edad, usuario, password, telefono, email, foto: imagen },
   misdatos: { telefono, foto: imagen, password },
   servicio: {
     descripcion: texto(3, 100),

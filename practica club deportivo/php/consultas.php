@@ -60,7 +60,7 @@ function ejecutarEscritura(mysqli $db, string $sql, string $tipos = '', array $p
 
 /** Lista los socios; si hay texto, busca por nombre o teléfono. */
 function listarSocios(mysqli $db, string $busqueda = ''): array {
-    $sql = "SELECT id, nombre, edad, usuario, telefono, foto FROM socio";
+    $sql = "SELECT id, nombre, dni, edad, usuario, telefono, email, foto FROM socio";
 
     if ($busqueda === '') {
         return obtenerFilas($db, $sql . " ORDER BY nombre ASC");
@@ -93,10 +93,10 @@ function obtenerSocio(mysqli $db, int $id): ?array {
 function insertarSocio(mysqli $db, array $d): int {
     return ejecutarEscritura(
         $db,
-        "INSERT INTO socio (nombre, edad, usuario, password, telefono, foto)
-         VALUES (?, ?, ?, ?, ?, ?)",
-        'sissss',
-        [$d['nombre'], $d['edad'], $d['usuario'], $d['password'], $d['telefono'], $d['foto']]
+        "INSERT INTO socio (nombre, dni, edad, usuario, password, telefono, email, foto)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        'ssisssss',
+        [$d['nombre'], $d['dni'], $d['edad'], $d['usuario'], $d['password'], $d['telefono'], $d['email'], $d['foto']]
     );
 }
 
@@ -104,10 +104,10 @@ function modificarSocio(mysqli $db, int $id, array $d): int {
     return ejecutarEscritura(
         $db,
         "UPDATE socio
-         SET nombre = ?, edad = ?, usuario = ?, password = ?, telefono = ?, foto = ?
+         SET nombre = ?, dni = ?, edad = ?, usuario = ?, password = ?, telefono = ?, email = ?, foto = ?
          WHERE id = ?",
-        'sissssi',
-        [$d['nombre'], $d['edad'], $d['usuario'], $d['password'], $d['telefono'], $d['foto'], $id]
+        'ssisssssi',
+        [$d['nombre'], $d['dni'], $d['edad'], $d['usuario'], $d['password'], $d['telefono'], $d['email'], $d['foto'], $id]
     );
 }
 

@@ -19,10 +19,12 @@ $tipoMensaje = 'info';
 function recogerDatosSocio(): array {
     return [
         'nombre'   => trim($_POST['nombre'] ?? ''),
+        'dni'      => strtoupper(trim($_POST['dni'] ?? '')),
         'edad'     => (int) ($_POST['edad'] ?? 0),
         'usuario'  => trim($_POST['usuario'] ?? ''),
         'password' => trim($_POST['password'] ?? ''),
         'telefono' => trim($_POST['telefono'] ?? ''),
+        'email'    => trim($_POST['email'] ?? ''),
         'foto'     => trim($_POST['foto'] ?? ''),
     ];
 }
@@ -30,10 +32,12 @@ function recogerDatosSocio(): array {
 /** Comprueba que no falte ningún dato obligatorio. */
 function datosSocioCompletos(array $d, bool $exigirPassword): bool {
     return $d['nombre'] !== ''
+        && preg_match('/^\d{8}[A-Z]$/', $d['dni'])
         && $d['edad'] > 0
         && $d['usuario'] !== ''
         && ($d['password'] !== '' || !$exigirPassword)
         && $d['telefono'] !== ''
+        && filter_var($d['email'], FILTER_VALIDATE_EMAIL)
         && $d['foto'] !== '';
 }
 
@@ -149,9 +153,11 @@ if ($mensaje !== '') {
                             >
                         </td>
                         <td><?= escapar($socio['nombre']) ?></td>
+                        <td><?= escapar($socio['dni']) ?></td>
                         <td><?= (int) $socio['edad'] ?></td>
                         <td><?= escapar($socio['usuario']) ?></td>
                         <td><?= escapar($socio['telefono']) ?></td>
+                        <td><?= escapar($socio['email']) ?></td>
                         <td>
                             <a href="socios.php?accion=editar&id=<?= (int) $socio['id'] ?>">Modificar</a>
                         </td>
@@ -178,6 +184,10 @@ if ($mensaje !== '') {
         <input type="text" id="nombre" name="nombre"
                value="<?= $socioEditar ? escapar($socioEditar['nombre']) : '' ?>" required>
 
+        <label for="dni">DNI</label>
+        <input type="text" id="dni" name="dni"
+            value="<?= $socioEditar ? escapar($socioEditar['dni']) : '' ?>" required>
+
         <label for="edad">Edad</label>
         <input type="number" id="edad" name="edad"
                value="<?= $socioEditar ? (int) $socioEditar['edad'] : '' ?>" required>
@@ -193,6 +203,10 @@ if ($mensaje !== '') {
         <label for="telefono">Teléfono</label>
         <input type="text" id="telefono" name="telefono"
                value="<?= $socioEditar ? escapar($socioEditar['telefono']) : '' ?>" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email"
+            value="<?= $socioEditar ? escapar($socioEditar['email']) : '' ?>" required>
 
         <label for="foto">Ruta de la foto (ej: img/socios/antonio.jpg)</label>
         <input type="text" id="foto" name="foto"

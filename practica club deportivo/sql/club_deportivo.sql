@@ -3,6 +3,9 @@
 -- Asignatura: Desarrollo Web en Entorno Servidor
 -- Descripción: Creación de la base de datos, tablas,
 --              relaciones y datos de ejemplo.
+-- Credenciales de Prueba
+--      admin / admin
+--      antonio / Nonote2026
 -- ============================================================
 
 DROP DATABASE IF EXISTS club_deportivo;
@@ -19,11 +22,14 @@ USE club_deportivo;
 CREATE TABLE socio (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
+    dni VARCHAR(9) NOT NULL DEFAULT '',
     edad INT NOT NULL,
     usuario VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     telefono VARCHAR(20) NOT NULL,
-    foto VARCHAR(255) NOT NULL
+    email VARCHAR(100) NOT NULL DEFAULT '',
+    foto VARCHAR(255) NOT NULL,
+    fecha_alta DATE NOT NULL DEFAULT (CURDATE())
 );
 
 -- ============================================================
@@ -90,12 +96,12 @@ CREATE TABLE citas (
 -- Datos de ejemplo: socios
 -- ============================================================
 INSERT INTO socio
-(nombre, edad, usuario, password, telefono, foto)
+(nombre, dni, edad, usuario, password, telefono, email, foto)
 VALUES
-('Antonio García', 25, 'antonio', 'Nonote2026', '600111222', 'img/socios/antonio.jpg'),
-('Lucía Martín', 31, 'lucia', 'Nonote2026', '600333444', 'img/socios/lucia.jpg'),
-('Javier Ruiz', 28, 'javier', 'Nonote2026', '600555666', 'img/socios/javier.jpg'),
-('Marta López', 35, 'marta', 'Nonote2026', '600777888', 'img/socios/marta.jpg');
+('Antonio García', '12345678A', 25, 'antonio', '$2y$10$jyprmqiXC3I4SB.7iknasOyij33VIEEfdRju1bFvCPy5uvypOWSe6', '600111222', 'antonio@nonote.es', 'img/socios/antonio.jpg'),
+('Lucía Martín',   '23456789B', 31, 'lucia',   '$2y$10$jyprmqiXC3I4SB.7iknasOyij33VIEEfdRju1bFvCPy5uvypOWSe6', '600333444', 'lucia@nonote.es',   'img/socios/lucia.jpg'),
+('Javier Ruiz',    '34567890C', 28, 'javier',  '$2y$10$jyprmqiXC3I4SB.7iknasOyij33VIEEfdRju1bFvCPy5uvypOWSe6', '600555666', 'javier@nonote.es',  'img/socios/javier.jpg'),
+('Marta López',    '45678901D', 35, 'marta',   '$2y$10$jyprmqiXC3I4SB.7iknasOyij33VIEEfdRju1bFvCPy5uvypOWSe6', '600777888', 'marta@nonote.es',   'img/socios/marta.jpg');
 
 -- ============================================================
 -- Datos de ejemplo: servicios de taekwondo
