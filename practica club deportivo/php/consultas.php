@@ -83,7 +83,7 @@ function listarSociosSelect(mysqli $db): array {
 function obtenerSocio(mysqli $db, int $id): ?array {
     return obtenerFila(
         $db,
-        "SELECT id, nombre, edad, usuario, password, telefono, foto FROM socio WHERE id = ?",
+        "SELECT id, nombre, dni, edad, usuario, password, telefono, email, foto, fecha_alta FROM socio WHERE id = ?",
         'i',
         [$id]
     );
@@ -109,6 +109,15 @@ function modificarSocio(mysqli $db, int $id, array $d): int {
         'sissssi',
         [$d['nombre'], $d['edad'], $d['usuario'], $d['password'], $d['telefono'], $d['foto'], $id]
     );
+}
+
+function modificarDatosCliente(mysqli $db, int $id, string $telefono, string $foto, ?string $hash): int {
+    if ($hash !== null) {
+        return ejecutarEscritura($db, "UPDATE socio SET telefono = ?, foto = ?, password = ? WHERE id = ?",
+            'sssi', [$telefono, $foto, $hash, $id]);
+    }
+    return ejecutarEscritura($db, "UPDATE socio SET telefono = ?, foto = ? WHERE id = ?",
+        'ssi', [$telefono, $foto, $id]);
 }
 
 // ============================================================
