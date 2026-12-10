@@ -9,6 +9,9 @@
 /**
  * Escapa un texto antes de mostrarlo en HTML (evita XSS).
  */
+
+require_once __DIR__ . '/auth.php';
+
 function escapar($texto) {
     return htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');
 }
@@ -49,12 +52,10 @@ function mostrarCabecera($titulo, $raiz = '../') {
                 <li><a href="<?= $raiz ?>php/socios.php">Socios</a></li>
                 <li><a href="<?= $raiz ?>php/citas.php">Citas</a></li>
                 <li><a href="<?= $raiz ?>php/noticias.php">Noticias</a></li>
-                <li><a href="<?= $raiz ?>php/productos.php">Productos</a></li>
             <?php elseif (esCliente()): ?>
                 <li><a href="<?= $raiz ?>php/mis_datos.php">Mis datos personales</a></li>
                 <li><a href="<?= $raiz ?>php/mis_citas.php">Mis citas</a></li>
                 <li><a href="<?= $raiz ?>php/noticias.php">Noticias</a></li>
-                <li><a href="<?= $raiz ?>php/productos.php">Productos</a></li>
             <?php endif; ?>
 
             <?php if (estaLogueado()): ?>

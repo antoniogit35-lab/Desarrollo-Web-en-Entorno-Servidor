@@ -4,7 +4,7 @@ session_start();
 const ADMIN_ID = 0;
 const ADMIN_NOMBRE = 'Administrador';
 const ADMIN_USUARIO = 'admin';
-const ADMIN_HASH = '$2y$10$...';
+const ADMIN_HASH = '$2y$10$Ql32U8ZWPE8eJOA4Gobr8.1ZeW8OpK5PVzHlIArolfpKdbzAjnpWm';
 
 function estaLogueado(): bool { return isset($_SESSION['rol']); }
 function esAdmin(): bool   { return ($_SESSION['rol'] ?? '') === 'admin'; }
