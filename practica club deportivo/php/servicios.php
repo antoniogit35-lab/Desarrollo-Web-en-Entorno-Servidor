@@ -123,11 +123,9 @@ if ($mensaje !== '') {
                             <td><?= escapar($servicio['descripcion']) ?></td>
                             <td><?= (int) $servicio['duracion'] ?></td>
                             <td><?= number_format((float) $servicio['precio'], 2, ',', '.') ?> €</td>
-                            <td>
-                                <?php if (esAdmin()): ?>
+                            <?php if (esAdmin()): ?>
                                 <td><a href="servicios.php?accion=editar&id=<?= (int) $servicio['id'] ?>">Modificar</a></td>
-                                <?php endif; ?>
-                            </td>
+                            <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
