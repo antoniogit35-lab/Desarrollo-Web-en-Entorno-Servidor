@@ -107,30 +107,32 @@ if ($mensaje !== '') {
     <?php if (empty($servicios)): ?>
         <p class="mensaje mensaje-info">No se han encontrado servicios.</p>
     <?php else: ?>
-        <table>
-            <thead>
-                <tr>
-                    <th>Descripción</th>
-                    <th>Duración (minutos)</th>
-                    <th>Precio</th>
-                    <?php if (esAdmin()): ?><th>Acciones</th><?php endif; ?>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($servicios as $servicio): ?>
+        <div class="tabla-scroll">
+            <table>
+                <thead>
                     <tr>
-                        <td><?= escapar($servicio['descripcion']) ?></td>
-                        <td><?= (int) $servicio['duracion'] ?></td>
-                        <td><?= number_format((float) $servicio['precio'], 2, ',', '.') ?> €</td>
-                        <td>
-                            <?php if (esAdmin()): ?>
-                            <td><a href="servicios.php?accion=editar&id=<?= (int) $servicio['id'] ?>">Modificar</a></td>
-                            <?php endif; ?>
-                        </td>
+                        <th>Descripción</th>
+                        <th>Duración (minutos)</th>
+                        <th>Precio</th>
+                        <?php if (esAdmin()): ?><th>Acciones</th><?php endif; ?>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php foreach ($servicios as $servicio): ?>
+                        <tr>
+                            <td><?= escapar($servicio['descripcion']) ?></td>
+                            <td><?= (int) $servicio['duracion'] ?></td>
+                            <td><?= number_format((float) $servicio['precio'], 2, ',', '.') ?> €</td>
+                            <td>
+                                <?php if (esAdmin()): ?>
+                                <td><a href="servicios.php?accion=editar&id=<?= (int) $servicio['id'] ?>">Modificar</a></td>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
     <?php endif; ?>
 </section>
 

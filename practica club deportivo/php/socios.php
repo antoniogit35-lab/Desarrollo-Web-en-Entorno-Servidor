@@ -130,41 +130,43 @@ if ($mensaje !== '') {
     <?php if (empty($socios)): ?>
         <p class="mensaje mensaje-info">No se han encontrado socios.</p>
     <?php else: ?>
-        <table>
-            <thead>
-                <tr>
-                    <th>Foto</th>
-                    <th>Nombre</th>
-                    <th>Edad</th>
-                    <th>Usuario</th>
-                    <th>Teléfono</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($socios as $socio): ?>
+        <div class="tabla-scroll">
+            <table>
+                <thead>
                     <tr>
-                        <td>
-                            <!-- ../ porque estamos dentro de php/ -->
-                            <img
-                                src="../<?= escapar($socio['foto']) ?>"
-                                alt="Foto de <?= escapar($socio['nombre']) ?>"
-                                class="imagen-miniatura"
-                            >
-                        </td>
-                        <td><?= escapar($socio['nombre']) ?></td>
-                        <td><?= escapar($socio['dni']) ?></td>
-                        <td><?= (int) $socio['edad'] ?></td>
-                        <td><?= escapar($socio['usuario']) ?></td>
-                        <td><?= escapar($socio['telefono']) ?></td>
-                        <td><?= escapar($socio['email']) ?></td>
-                        <td>
-                            <a href="socios.php?accion=editar&id=<?= (int) $socio['id'] ?>">Modificar</a>
-                        </td>
+                        <th>Foto</th>
+                        <th>Nombre</th>
+                        <th>Edad</th>
+                        <th>Usuario</th>
+                        <th>Teléfono</th>
+                        <th>Acciones</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php foreach ($socios as $socio): ?>
+                        <tr>
+                            <td>
+                                <!-- ../ porque estamos dentro de php/ -->
+                                <img
+                                    src="../<?= escapar($socio['foto']) ?>"
+                                    alt="Foto de <?= escapar($socio['nombre']) ?>"
+                                    class="imagen-miniatura"
+                                >
+                            </td>
+                            <td><?= escapar($socio['nombre']) ?></td>
+                            <td><?= escapar($socio['dni']) ?></td>
+                            <td><?= (int) $socio['edad'] ?></td>
+                            <td><?= escapar($socio['usuario']) ?></td>
+                            <td><?= escapar($socio['telefono']) ?></td>
+                            <td><?= escapar($socio['email']) ?></td>
+                            <td>
+                                <a href="socios.php?accion=editar&id=<?= (int) $socio['id'] ?>">Modificar</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
     <?php endif; ?>
 </section>
 

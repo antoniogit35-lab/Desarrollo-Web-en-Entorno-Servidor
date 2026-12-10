@@ -44,24 +44,24 @@ function mostrarCabecera($titulo, $raiz = '../') {
 
     <nav class="menu">
         <ul>
-            <li><a href="<?= $raiz ?>index.php">Inicio</a></li>
-            <li><a href="<?= $raiz ?>php/servicios.php">Servicios</a></li>
-            <li><a href="<?= $raiz ?>php/testimonios.php">Testimonios</a></li>
+            <li><a href="<?= $raiz ?>index.php"<?= claseActiva('index.php') ?>>Inicio</a></li>
+            <li><a href="<?= $raiz ?>php/servicios.php"<?= claseActiva('servicios.php') ?>>Servicios</a></li>
+            <li><a href="<?= $raiz ?>php/testimonios.php"<?= claseActiva('testimonios.php') ?>>Testimonios</a></li>
 
             <?php if (esAdmin()): ?>
-                <li><a href="<?= $raiz ?>php/socios.php">Socios</a></li>
-                <li><a href="<?= $raiz ?>php/citas.php">Citas</a></li>
-                <li><a href="<?= $raiz ?>php/noticias.php">Noticias</a></li>
+                <li><a href="<?= $raiz ?>php/socios.php"<?= claseActiva('socios.php') ?>>Socios</a></li>
+                <li><a href="<?= $raiz ?>php/citas.php"<?= claseActiva('citas.php') ?>>Citas</a></li>
+                <li><a href="<?= $raiz ?>php/noticias.php"<?= claseActiva('noticias.php') ?>>Noticias</a></li>
             <?php elseif (esCliente()): ?>
-                <li><a href="<?= $raiz ?>php/mis_datos.php">Mis datos personales</a></li>
-                <li><a href="<?= $raiz ?>php/mis_citas.php">Mis citas</a></li>
-                <li><a href="<?= $raiz ?>php/noticias.php">Noticias</a></li>
+                <li><a href="<?= $raiz ?>php/mis_datos.php"<?= claseActiva('mis_datos.php') ?>>Mis datos personales</a></li>
+                <li><a href="<?= $raiz ?>php/mis_citas.php"<?= claseActiva('mis_citas.php') ?>>Mis citas</a></li>
+                <li><a href="<?= $raiz ?>php/noticias.php"<?= claseActiva('noticias.php') ?>>Noticias</a></li>
             <?php endif; ?>
 
             <?php if (estaLogueado()): ?>
-                <li><a href="<?= $raiz ?>php/cerrar.php">Cerrar sesión de <?= escapar($_SESSION['nombre']) ?></a></li>
+                <li class="menu-sesion"><a href="<?= $raiz ?>php/cerrar.php">Cerrar sesión de <?= escapar($_SESSION['nombre']) ?></a></li>
             <?php else: ?>
-                <li><a href="<?= $raiz ?>php/acceder.php">Acceder</a></li>
+                <li class="menu-sesion"><a href="<?= $raiz ?>php/acceder.php"<?= claseActiva('acceder.php') ?>>Acceder</a></li>
             <?php endif; ?>
         </ul>
     </nav>
@@ -140,4 +140,9 @@ function formatearFecha(string $fecha): string {
 /** Convierte 10:00:00 en 10:00. */
 function formatearHora(string $hora): string {
     return substr($hora, 0, 5);
+}
+
+/** Devuelve ' class="activo"' si el enlace corresponde a la página actual. */
+function claseActiva(string $archivo): string {
+    return basename($_SERVER['PHP_SELF']) === $archivo ? ' class="activo"' : '';
 }

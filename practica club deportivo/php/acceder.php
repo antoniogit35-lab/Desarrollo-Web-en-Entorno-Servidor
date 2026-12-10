@@ -23,7 +23,7 @@ mostrarCabecera('Acceder');
 
 <?php if ($mensaje !== '') mostrarMensaje($mensaje, 'error'); ?>
 
-<form method="post" action="acceder.php">
+<form method="post" action="acceder.php" class="form-acceso">
     <label for="usuario">Usuario</label>
     <input type="text" id="usuario" name="usuario" required>
 
