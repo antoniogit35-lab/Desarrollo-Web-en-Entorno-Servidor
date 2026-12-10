@@ -28,11 +28,11 @@ function recogerDatosSocio(): array {
 }
 
 /** Comprueba que no falte ningún dato obligatorio. */
-function datosSocioCompletos(array $d): bool {
+function datosSocioCompletos(array $d, bool $exigirPassword): bool {
     return $d['nombre'] !== ''
         && $d['edad'] > 0
         && $d['usuario'] !== ''
-        && $d['password'] !== ''
+        && ($d['password'] !== '' || !$exigirPassword)
         && $d['telefono'] !== ''
         && $d['foto'] !== '';
 }
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $mensaje = 'Acción no válida.';
         $tipoMensaje = 'error';
 
-    } elseif (!datosSocioCompletos($datos)) {
+    } elseif (!datosSocioCompletos($datos, $accion === 'insertar')) {
         $mensaje = 'Debes rellenar correctamente todos los campos.';
         $tipoMensaje = 'error';
 
@@ -61,13 +61,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         try {
             if ($accion === 'insertar') {
+                $datos['password'] = password_hash($datos['password'], PASSWORD_DEFAULT);
                 insertarSocio($db, $datos);
                 $mensaje = 'Socio insertado correctamente.';
             } else {
+                if ($datos['password'] === '') {
+                    $actual = obtenerSocio($db, $id);
+                    $datos['password'] = $actual['password'];
+                } else {
+                    $datos['password'] = password_hash($datos['password'], PASSWORD_DEFAULT);
+                }
                 modificarSocio($db, $id, $datos);
                 $mensaje = 'Socio modificado correctamente.';
             }
-            $tipoMensaje = 'correcto';
 
         } catch (mysqli_sql_exception $error) {
             // 1062 = usuario duplicado (restricción UNIQUE)
@@ -180,9 +186,9 @@ if ($mensaje !== '') {
         <input type="text" id="usuario" name="usuario"
                value="<?= $socioEditar ? escapar($socioEditar['usuario']) : '' ?>" required>
 
-        <label for="password">Contraseña</label>
-        <input type="password" id="password" name="password"
-               value="<?= $socioEditar ? escapar($socioEditar['password']) : '' ?>" required>
+        <label for="password">Contraseña<?= $socioEditar ? ' (déjala vacía para no cambiarla)' : '' ?></label>
+        <input type="password" id="password" name="password" 
+                <?= $socioEditar ? '' : 'required' ?>>
 
         <label for="telefono">Teléfono</label>
         <input type="text" id="telefono" name="telefono"

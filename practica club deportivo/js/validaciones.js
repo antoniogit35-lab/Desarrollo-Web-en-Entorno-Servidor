@@ -60,9 +60,11 @@ const usuario = c =>
   RE_USUARIO.test(c.value.trim())
     ? "" : "5 a 20 caracteres: empieza por letra y solo letras o cifras.";
 
-const password = c =>
-  RE_PASSWORD.test(c.value)
+const password = c => {
+  if (c.value === "" && !c.required) return "";
+  return RE_PASSWORD.test(c.value)
     ? "" : "8 a 16 caracteres: empieza por letra; letras, cifras o guion bajo.";
+};
 
 const telefono = c =>
   RE_TELEFONO.test(c.value.trim())
@@ -103,6 +105,7 @@ const hora = c => (c.value !== "" ? "" : "Indica una hora.");
 // ============================================================
 const REGLAS = {
   socio: { nombre, edad, usuario, password, telefono, foto: imagen },
+  misdatos: { telefono, foto: imagen, password },
   servicio: {
     descripcion: texto(3, 100),
     duracion: numeroEntre(10, 240, "minutos"),
